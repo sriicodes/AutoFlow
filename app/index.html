@@ -1,28 +1,81 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-    <title>Business Automation System</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AutoFlow | Business Automation</title>
+
+    <!-- AutoFlow Browser Tab Icon -->
+    <link
+        rel="icon"
+        type="image/png"
+        href="/static/autoflow-logo.png"
+    >
+
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: Arial, sans-serif;
             background: #f4f6f9;
-            padding: 40px;
+            padding: 40px 20px;
+            margin: 0;
+            min-height: 100vh;
         }
 
         .container {
-            max-width: 500px;
-            margin: auto;
+            max-width: 600px;
+            margin: 30px auto;
             background: white;
-            padding: 30px;
-            border-radius: 12px;
+            padding: 35px;
+            border-radius: 14px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
         }
 
-        input, select, button {
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 15px;
+            margin: 0 0 25px;
+        }
+
+        .section-heading {
+            color: #172033;
+            font-size: 21px;
+            margin-bottom: 8px;
+        }
+
+        .description {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        input,
+        select,
+        button {
             width: 100%;
-            padding: 12px;
+            padding: 13px;
             margin: 10px 0;
-            box-sizing: border-box;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        input,
+        select {
+            border: 1px solid #d1d5db;
+            background: white;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
         }
 
         button {
@@ -30,74 +83,160 @@
             color: white;
             border: none;
             cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s ease;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
         }
 
         #result {
             margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background: #f8fafc;
             white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-size: 13px;
+            color: #334155;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .container {
+                margin: 15px auto;
+                padding: 22px;
+            }
         }
     </style>
 </head>
 
 <body>
-<div class="container">
 
-    <h2>Business Automation System</h2>
-    <p>Enter order details below.</p>
+    <div class="container">
 
-    <form id="orderForm">
+        <h1 style="text-align: center;">AutoFlow</h1>
 
-        <input id="product" placeholder="Product Name" required>
+        <p class="subtitle">
+            Automate workflows. Simplify operations.
+        </p>
 
-        <select id="category" required>
-            <option value="">Select Category</option>
-            <option>Electronics</option>
-            <option>Clothing</option>
-            <option>Furniture</option>
-            <option>Groceries</option>
-        </select>
+        <h2 class="section-heading">Create a New Order</h2>
 
-        <input id="quantity" type="number"
-               placeholder="Quantity" min="1" required>
+        <p class="description">
+            Enter your order details below.
+        </p>
 
-        <input id="price" type="number"
-               placeholder="Unit Price" min="0" step="any" required>
+        <form id="orderForm">
 
-        <button type="submit">Process Order</button>
+            <input
+                id="product"
+                type="text"
+                placeholder="Product Name"
+                required
+            >
 
-    </form>
+            <select id="category" required>
+                <option value="">Select Category</option>
+                <option>Electronics</option>
+                <option>Clothing</option>
+                <option>Furniture</option>
+                <option>Groceries</option>
+            </select>
 
-    <div id="result"></div>
+            <input
+                id="quantity"
+                type="number"
+                placeholder="Quantity"
+                min="1"
+                required
+            >
 
-</div>
+            <input
+                id="price"
+                type="number"
+                placeholder="Unit Price"
+                min="0"
+                step="any"
+                required
+            >
 
-<script>
-document.getElementById("orderForm")
-.addEventListener("submit", async function(event) {
+            <button type="submit" id="submitButton">
+                Process Order
+            </button>
 
-    event.preventDefault();
+        </form>
 
-    const order = {
-        product: document.getElementById("product").value,
-        category: document.getElementById("category").value,
-        quantity: Number(document.getElementById("quantity").value),
-        unit_price: Number(document.getElementById("price").value)
-    };
+        <div id="result"></div>
 
-    const response = await fetch("/orders", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(order)
-    });
+    </div>
 
-    const result = await response.json();
+    <script>
+        document.getElementById("orderForm")
+            .addEventListener("submit", async function(event) {
 
-    document.getElementById("result").textContent =
-        JSON.stringify(result, null, 2);
-});
-</script>
+                event.preventDefault();
+
+                const button = document.getElementById("submitButton");
+                const resultDiv = document.getElementById("result");
+
+                const order = {
+                    product: document.getElementById("product").value,
+                    category: document.getElementById("category").value,
+                    quantity: Number(
+                        document.getElementById("quantity").value
+                    ),
+                    unit_price: Number(
+                        document.getElementById("price").value
+                    )
+                };
+
+                button.disabled = true;
+                button.textContent = "Processing...";
+                resultDiv.textContent = "";
+
+                try {
+                    const response = await fetch("/orders", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(order)
+                    });
+
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(
+                            result.detail || "Order processing failed."
+                        );
+                    }
+
+                    resultDiv.textContent =
+                        "Order processed successfully!\n\n" +
+                        JSON.stringify(result, null, 2);
+
+                    document.getElementById("orderForm").reset();
+
+                } catch (error) {
+                    resultDiv.textContent =
+                        "Error: " + error.message;
+
+                } finally {
+                    button.disabled = false;
+                    button.textContent = "Process Order";
+                }
+            });
+    </script>
 
 </body>
 </html>
