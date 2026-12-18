@@ -5,7 +5,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Business Automation Dashboard</title>
+
+    <title>AutoFlow | Analytics Dashboard</title>
+
+    <!-- AutoFlow browser tab icon -->
+    <link rel="icon" type="image/png" href="/static/autoflow-logo.png">
 
     <style>
         * {
@@ -156,6 +160,13 @@
 
         /* Buttons */
 
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
         .refresh {
             background: #2563eb;
             color: white;
@@ -169,6 +180,11 @@
 
         .refresh:hover {
             background: #1d4ed8;
+        }
+
+        .refresh:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
         .error {
@@ -196,21 +212,29 @@
             h1 {
                 font-size: 25px;
             }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .refresh {
+                width: 100%;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <!-- Header -->
+    <!-- AutoFlow Dashboard Header -->
 
     <div class="header">
-        <h1>Business Automation Dashboard</h1>
+        <h1>AutoFlow Dashboard</h1>
+
         <p class="subtitle">
             Order processing and performance overview
         </p>
     </div>
-
 
     <!-- Performance Metrics -->
 
@@ -239,7 +263,6 @@
 
     </div>
 
-
     <!-- Category Analytics -->
 
     <div class="analytics-container">
@@ -255,7 +278,6 @@
         </div>
 
     </div>
-
 
     <!-- Warehouse Analytics -->
 
@@ -273,39 +295,43 @@
 
     </div>
 
-
     <!-- Order History -->
 
     <div class="table-container">
 
         <h2>Order History</h2>
 
-        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:15px;">
+        <div class="actions">
 
-    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:15px;">
+            <button class="refresh" onclick="loadDashboard()">
+                Refresh Dashboard
+            </button>
 
-    <button class="refresh" onclick="loadDashboard()">
-        Refresh Dashboard
-    </button>
+            <button
+                class="refresh"
+                style="background:#16a34a;"
+                onclick="exportReport('orders')"
+            >
+                Download Orders CSV
+            </button>
 
-    <button class="refresh" style="background:#16a34a;"
-        onclick="exportReport('orders')">
-        Download Orders CSV
-    </button>
+            <button
+                class="refresh"
+                style="background:#7c3aed;"
+                onclick="exportReport('categories')"
+            >
+                Download Category Report
+            </button>
 
-    <button class="refresh" style="background:#7c3aed;"
-        onclick="exportReport('categories')">
-        Download Category Report
-    </button>
+            <button
+                class="refresh"
+                style="background:#0891b2;"
+                onclick="exportReport('warehouses')"
+            >
+                Download Warehouse Report
+            </button>
 
-    <button class="refresh" style="background:#0891b2;"
-        onclick="exportReport('warehouses')">
-        Download Warehouse Report
-    </button>
-
-</div>
-
-</div>
+        </div>
 
         <table>
 
@@ -329,7 +355,6 @@
 
     </div>
 
-
     <script>
 
         // Currency formatting
@@ -348,9 +373,7 @@
             container.innerHTML = "";
 
             if (!Array.isArray(data) || data.length === 0) {
-
                 container.textContent = "No analytics data available.";
-
                 return;
             }
 
@@ -379,7 +402,8 @@
                 const count = document.createElement("span");
 
                 count.textContent =
-    item.total_orders + (Number(item.total_orders) === 1 ? " order" : " orders");
+                    item.total_orders +
+                    (Number(item.total_orders) === 1 ? " order" : " orders");
 
                 label.append(name, count);
 
@@ -399,23 +423,22 @@
                     Number(item.total_revenue) / maxRevenue * 100;
 
                 fill.style.width = percentage + "%";
+
                 if (Number(item.total_revenue) > 0) {
-    fill.style.minWidth = "2px";
-}
+                    fill.style.minWidth = "2px";
+                }
 
                 bar.appendChild(fill);
 
                 // Revenue amount
 
                 const revenue = document.createElement("div");
-
                 revenue.className = "analytics-revenue";
 
                 revenue.textContent =
                     "Revenue: " + formatCurrency(item.total_revenue);
 
                 section.append(label, bar, revenue);
-
                 container.appendChild(section);
 
             });
@@ -448,7 +471,6 @@
 
                 ]);
 
-
                 // Check API responses
 
                 if (
@@ -457,22 +479,15 @@
                     !categoryResponse.ok ||
                     !warehouseResponse.ok
                 ) {
-
                     throw new Error("Unable to load dashboard data.");
-
                 }
-
 
                 // Read API data
 
                 const orders = await ordersResponse.json();
-
                 const metrics = await metricsResponse.json();
-
                 const categories = await categoryResponse.json();
-
                 const warehouses = await warehouseResponse.json();
-
 
                 // Update performance metrics
 
@@ -488,7 +503,6 @@
                 document.getElementById("averageTime").textContent =
                     metrics.average_processing_time;
 
-
                 // Update order history
 
                 const table = document.getElementById("ordersTable");
@@ -498,7 +512,6 @@
                 if (orders.length === 0) {
 
                     const row = document.createElement("tr");
-
                     const cell = document.createElement("td");
 
                     cell.colSpan = 8;
@@ -514,7 +527,6 @@
                         const row = document.createElement("tr");
 
                         const values = [
-
                             order.id,
                             order.product,
                             order.category,
@@ -523,15 +535,12 @@
                             order.warehouse,
                             order.approval_level,
                             formatCurrency(order.total_amount)
-
                         ];
 
                         values.forEach(value => {
 
                             const cell = document.createElement("td");
-
                             cell.textContent = value;
-
                             row.appendChild(cell);
 
                         });
@@ -542,7 +551,6 @@
 
                 }
 
-
                 // Render category analytics
 
                 renderAnalytics(
@@ -550,7 +558,6 @@
                     "categoryAnalytics",
                     "category"
                 );
-
 
                 // Render warehouse analytics
 
@@ -583,77 +590,47 @@
         }
 
 
-        // Load dashboard on page opening
-async function exportOrders() {
+        // Export reports as CSV
 
-    try {
+        async function exportReport(type) {
 
-        const response = await fetch("/export/orders");
+            try {
 
-        if (!response.ok) {
-            throw new Error("Unable to export orders");
+                const response = await fetch(`/export/${type}`);
+
+                if (!response.ok) {
+                    throw new Error("Report download failed");
+                }
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+
+                const link = document.createElement("a");
+
+                link.href = url;
+                link.download = `${type}_report.csv`;
+
+                document.body.appendChild(link);
+
+                link.click();
+                link.remove();
+
+                window.URL.revokeObjectURL(url);
+
+            } catch (error) {
+
+                alert(error.message);
+
+            }
+
         }
 
-        const blob = await response.blob();
 
-        const url = window.URL.createObjectURL(blob);
+        // Load dashboard when page opens
 
-        const link = document.createElement("a");
-
-        link.href = url;
-        link.download = "orders_report.csv";
-
-        document.body.appendChild(link);
-
-        link.click();
-
-        link.remove();
-
-        window.URL.revokeObjectURL(url);
-
-    } catch (error) {
-
-        alert("CSV export failed: " + error.message);
-
-    }
-}
-async function exportReport(type) {
-
-    try {
-
-        const response = await fetch(`/export/${type}`);
-
-        if (!response.ok) {
-            throw new Error("Report download failed");
-        }
-
-        const blob = await response.blob();
-
-        const url = window.URL.createObjectURL(blob);
-
-        const link = document.createElement("a");
-
-        link.href = url;
-        link.download = `${type}_report.csv`;
-
-        document.body.appendChild(link);
-
-        link.click();
-
-        link.remove();
-
-        window.URL.revokeObjectURL(url);
-
-    } catch (error) {
-
-        alert(error.message);
-
-    }
-}
         loadDashboard();
 
     </script>
 
 </body>
-
 </html>

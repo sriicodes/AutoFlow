@@ -1,5 +1,6 @@
+
 import pytest
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 
 @pytest.fixture
@@ -19,13 +20,12 @@ def test_electronics_order(page):
     page.locator("#category").select_option("Electronics")
     page.locator("#quantity").fill("2")
     page.locator("#price").fill("50000")
-    page.locator("button").click()
+    page.locator("#submitButton").click()
 
     result = page.locator("#result")
-    result.wait_for(state="visible")
 
-    assert '"total_amount": 118000' in result.inner_text()
-    assert '"warehouse": "W2"' in result.inner_text()
+    expect(result).to_contain_text('"total_amount": 118000')
+    expect(result).to_contain_text('"warehouse": "W2"')
 
 
 def test_clothing_order(page):
@@ -33,13 +33,12 @@ def test_clothing_order(page):
     page.locator("#category").select_option("Clothing")
     page.locator("#quantity").fill("3")
     page.locator("#price").fill("1000")
-    page.locator("button").click()
+    page.locator("#submitButton").click()
 
     result = page.locator("#result")
-    result.wait_for(state="visible")
 
-    assert '"tax_rate": 12' in result.inner_text()
-    assert '"total_amount": 3360' in result.inner_text()
+    expect(result).to_contain_text('"tax_rate": 12')
+    expect(result).to_contain_text('"total_amount": 3360')
 
 
 def test_groceries_order(page):
@@ -47,14 +46,12 @@ def test_groceries_order(page):
     page.locator("#category").select_option("Groceries")
     page.locator("#quantity").fill("5")
     page.locator("#price").fill("100")
-    page.locator("button").click()
+    page.locator("#submitButton").click()
 
     result = page.locator("#result")
-    result.wait_for(state="visible")
 
-    assert '"tax_rate": 5' in result.inner_text()
-    assert '"total_amount": 525' in result.inner_text()
-
+    expect(result).to_contain_text('"tax_rate": 5')
+    expect(result).to_contain_text('"total_amount": 525')
 
 
 def test_invalid_quantity(page):
@@ -63,12 +60,8 @@ def test_invalid_quantity(page):
     page.locator("#quantity").fill("0")
     page.locator("#price").fill("100")
 
-    # Check browser-side validation
     is_valid = page.locator("#quantity").evaluate(
         "(element) => element.checkValidity()"
     )
 
     assert is_valid is False
-
-    print("Invalid quantity correctly rejected by browser!")
-

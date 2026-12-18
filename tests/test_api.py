@@ -10,7 +10,7 @@ def test_home_endpoint():
 
     assert response.status_code == 200
     assert "text/html" in response.headers["content-type"]
-    assert "Business Automation System" in response.text
+    assert "AutoFlow" in response.text
 
 
 def test_invalid_category():
