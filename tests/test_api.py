@@ -9,7 +9,8 @@ def test_home_endpoint():
     response = client.get("/")
 
     assert response.status_code == 200
-    assert "running" in response.json()["message"]
+    assert "text/html" in response.headers["content-type"]
+    assert "Business Automation System" in response.text
 
 
 def test_invalid_category():
