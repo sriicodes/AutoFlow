@@ -1,4 +1,4 @@
-# Business Automation System
+# AutoFlow | Business Automation System
 
 A Python-based business order automation system built with **FastAPI, SQLite, and HTML/CSS/JavaScript**. The application automates order processing through configurable business rules, validates incoming data, stores order records, and provides an interactive dashboard for operational monitoring and reporting.
 
